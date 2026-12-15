@@ -354,7 +354,7 @@ if(fullLightingCoverage)libraryFeatures[2].splice(1,0,'روشنایی مناسب
 if(demo==='overflow')libraryFeatures[2].push('بدون پله','شیب ملایم');
 const routes=[
  {times:demo==='classic'?[4,5,6]:[4,5,5],features:libraryFeatures,shared:'M300 365L284 316 M100 133L86 63',marks:[[202,234],[131,289],[262,208]],note:demo==='limited'?'اطلاعات پله‌ها برای این مسیرها کامل نیست.':''},
- {times:[4,4],features:[['پل عابر','رفت‌وآمد زیاد عابران','مغازه‌های متعدد'],['بدون پله','چراغ عابر']],shared:'M300 365L284 316L261 209',marks:[[253,166],[297,199]]},
+ {times:[4,4],features:[['خیابان اصلی','پل عابر','عابران زیاد','مغازه‌های متعدد'],['کوچهٔ محلی','بدون پله','چراغ عابر']],shared:'M300 365L284 316L261 209',marks:[[253,166],[297,199]]},
  {times:[3],features:[['بدون پله','شیب ملایم']],shared:'M300 365L284 316',marks:[]}
 ];
 if(demo==='entrance')routes[0].note='ورودی پیادهٔ کتابخانه در ضلع جنوبی، روبه‌روی بلوار بهار است.';
@@ -372,7 +372,7 @@ function configure(i){
   else {button.textContent='';button.nextElementSibling.textContent=''}
  });
 }
-const symbols=['M13 2L4 14H11L10 22L20 9H13Z','M2 18H8V12H14V6H22M3 3L21 21','M4 21L8 3M20 21L16 3M12 4V8M12 13V18','M2 19L7 11H17L22 19M7 11V6H17V11M12 6V11M7 11V19M17 11V19'];
+const symbols=['M13 2L4 14H11L10 22L20 9H13Z','M2 18H8V12H14V6H22M3 3L21 21','M4 21L8 3M20 21L16 3M12 4V8M12 13V18','M2 19L7 11H17L22 19M7 11V6H17V11M12 6V11M7 11V19M17 11V19','M3 21V10L12 3L21 10V21H15V14H9V21Z'];
 function fillCard(b,k){
  b.disabled=blocked(k);
  b.parentElement.querySelector('.closure')?.remove();
@@ -384,7 +384,7 @@ function fillCard(b,k){
  const tags=features[k],box=b.nextElementSibling;box.hidden=!tags.length;
  b.innerHTML='<i>'+fa(k+1)+'</i>'+dest[selected][5][k]+'<b>'+fa(times[k])+' دقیقه</b><small>'+fa(distances[k])+' متر</small>';
  b.setAttribute('aria-describedby',box.id='tags'+k);
- box.innerHTML=tags.map((tag,n)=>'<em>'+(n===0&&tag!=='پله‌دار'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[tag==='بدون پله'?1:tag==='خیابان اصلی'?2:tag==='پل عابر'?3:0]+'"/></svg>':'')+tag+'</em>').join('');
+ box.innerHTML=tags.map((tag,n)=>'<em>'+(n===0&&tag!=='پله‌دار'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[tag==='بدون پله'?1:tag==='خیابان اصلی'?2:tag==='پل عابر'?3:tag==='کوچهٔ محلی'?4:0]+'"/></svg>':'')+tag+'</em>').join('');
 }
 let original=null;
 let timer,mode='normal',phase='home',resume=false;
