@@ -608,6 +608,7 @@ header{border-radius:14px}
 .place circle{filter:drop-shadow(0 1px 2px #17203040)}
 .place text{font-weight:690;stroke-width:4px}
 @media(prefers-color-scheme:dark){#map .track,#map .shared{filter:drop-shadow(0 0 1px #10121e)}}
+.similar .card{padding-block:14px}.similar .chip{min-height:32px}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ms-search" viewBox="0 0 960 960"><path style="fill:currentColor;stroke:none" d="M385 609Q291 609 225.5 543.0Q160 477 160.0 384.0Q160 291 225.5 225.0Q291 159 385 159Q478 159 543.5 225.0Q609 291 609 384Q609 423 596.5 459.0Q584 495 562 524L782 744Q790 752 790.0 761.5Q790 771 782 780Q773 789 763.0 789.0Q753 789 745 780L524 561Q494 584 458.5 596.5Q423 609 385 609ZM385 557Q457 557 507.0 506.5Q557 456 557.0 384.0Q557 312 507.0 261.5Q457 211 385 211Q312 211 262.0 261.5Q212 312 212.0 384.0Q212 456 262.0 506.5Q312 557 385 557Z"/></symbol>
 <symbol id="ms-arrow_forward" viewBox="0 0 960 960"><path style="fill:currentColor;stroke:none" d="M648 506H238Q227 506 219.5 498.5Q212 491 212.0 480.0Q212 469 219.5 461.5Q227 454 238 454H648L461 267Q453 259 453.0 248.5Q453 238 461 230Q469 221 479.5 221.5Q490 222 498 230L725 458Q730 463 732.5 468.5Q735 474 735.0 480.5Q735 487 732.5 492.5Q730 498 726 502L498 730Q490 738 480.0 738.0Q470 738 462 729Q454 721 454.0 710.5Q454 700 462 692Z"/></symbol>
 <symbol id="ms-directions_walk" viewBox="0 0 960 960"><path style="fill:currentColor;stroke:none" d="M427 576 365 835Q363 844 356.5 849.0Q350 854 340 854Q328 854 321.0 845.5Q314 837 316 825L407 371L305 415V492Q305 502 297.0 510.0Q289 518 278.5 518.0Q268 518 260.5 510.0Q253 502 253 492V401Q253 392 258.5 384.0Q264 376 272 372L425 307Q435 303 443.0 301.0Q451 299 459 298Q484 296 502.5 307.0Q521 318 535 336L537 339Q551 361 564.0 382.5Q577 404 594 422Q611 438 632.0 448.5Q653 459 684 464Q695 465 702.5 472.5Q710 480 710 491Q710 502 702.5 509.5Q695 517 685 516Q630 508 587.5 482.0Q545 456 522 412L495 556L557 621Q561 626 563.5 631.5Q566 637 566 644V828Q566 839 558.5 846.5Q551 854 540.0 854.0Q529 854 521.5 846.5Q514 839 514 828V652ZM528.0 258.0Q495 258 472.5 235.5Q450 213 450.0 180.0Q450 147 472.5 124.5Q495 102 528.0 102.0Q561 102 583.5 124.5Q606 147 606.0 180.0Q606 213 583.5 235.5Q561 258 528.0 258.0Z"/></symbol>
@@ -670,11 +671,17 @@ const routes=[
  {times:[7,7],features:[['خیابان اصلی','پل عابر','محدوده تجاری'],['بافت محلی','مسیر هموار','چراغ عابر']],shared:'M300 365L284 316L261 209',marks:[[253,166],[297,199]]},
  {times:[5],features:[['مسیر هموار','کنار پارک']],shared:'M300 365L284 316',marks:[]}
 ];
+// The comparison link uses the same library with just one different block.
+if(demo==='similar'){
+ dest[0].splice(5,4,['کوچه سرو','کنار پارک'],[620,650],['157 192 100 133','157 192 113 201 100 133']);
+ routes[0]={times:[8,8],features:[[],[]],shared:'M300 365L284 316L157 192 M100 133L86 63',marks:[[138,173],[108,176]]};
+}
 if(demo==='entrance')routes[0].note='ورودی پیادهٔ کتابخانه در ضلع جنوبی، روبه‌روی بلوار بهار است.';
 const blocked=k=>demo==='blocked'&&selected===0&&k===0;
 let single,near,features,times,count,routeCount;
 function configure(i){
  const spec=routes[i];
+ app.classList.toggle('similar',demo==='similar'&&i===0);
  times=spec.times;features=spec.features;count=times.length;
  single=count===1;near=count===2;routeCount=blocked(0)?'۲ مسیر باز':fa(count)+' مسیر';
  cards.scrollTop=0;
@@ -826,7 +833,7 @@ function renderTimes(){
  marks.innerHTML=pts.map(([x,y],k)=>{
  if(blocked(k))return "";
  // Separate the 48px touch areas even when the map is scaled down.
- const shift=near?(k?1:-1)*Math.max(28,(98-48*scale)/2):
+ const shift=demo==='similar'&&selected===0?(k?-1:1)*Math.max(47,(106-30*scale)/2):near?(k?1:-1)*Math.max(28,(98-48*scale)/2):
    k===0?0:k===1?-Math.max(26,98-78*scale):Math.max(20,98-47*scale);
  const screenX=mapX+(x-cx)*scale,edge=46*z+6;
  const dx=screenX>=0&&screenX<=svg.clientWidth?Math.max(edge-screenX,Math.min(svg.clientWidth-edge-screenX,shift)):shift;
@@ -926,7 +933,7 @@ const origin=[300,365],live=$('#live');let distances=[];
 const pathOf=pts=>'M'+pts.map(p=>p.join(' ')).join('L');
 const baseline=dest.map((d,i)=>d[7].map(str=>{
  const coords=str.split(' ').map(Number),pts=[origin];
- if(i===1)pts.push([284,316]);
+ if(i===1 || (i===0 && demo==="similar"))pts.push([284,316]);
  for(let j=0;j<coords.length;j+=2)pts.push(coords.slice(j,j+2));
  if(i===0)pts.push([86,63]);
  return pts;
