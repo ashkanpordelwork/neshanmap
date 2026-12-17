@@ -392,6 +392,10 @@ main{width:min(100%,440px);height:min(100dvh,950px);margin:auto;box-shadow:var(-
 #controls button+button{margin-top:8px}
 #toggle:focus-visible,#results button:focus-visible{outline-offset:-3px}
 #state{min-height:0;overflow:auto}
+#state [role="status"]:focus{outline:none}
+#retry:focus-visible,#go:focus-visible{outline:3px solid white;outline-offset:-6px}
+#cancel:focus-visible,#change:focus-visible{outline-offset:-5px}
+@media(forced-colors:active){#retry:focus-visible,#go:focus-visible{outline-color:Highlight}}
 #trip{gap:12px}
 #trip small{gap:9px}
 #trip small:before{flex:none}
@@ -639,7 +643,7 @@ header{border-radius:14px}
 <button id="trial">حالت‌های تست</button>
 <dialog id="modes" aria-label="حالت‌های تست"><b>شبیه‌سازی برای مقصد بعدی</b><p>بعد از انتخاب حالت، یک مقصد را لمس کن. با تلاش دوباره، مسیرها نمایش داده می‌شوند.</p>
 <button data-mode="offline">قطع اینترنت</button><button data-mode="error">خطای دریافت مسیر</button><button data-mode="empty">پیدا نشدن مسیر</button><button data-mode="normal">حالت عادی</button><button data-mode="hide">پنهان کردن ابزار تست</button></dialog>
-<footer inert><div id="state" hidden><div role="status"><b></b><p></p></div><button id="retry">تلاش دوباره</button></div><div id="pick"><button class="row" id="toggle" aria-expanded="true" aria-label="جمع کردن پنل مسیرها">انتخاب مسیر پیاده<small>۳ مسیر</small></button><div id="cards">
+<footer inert><div id="state" hidden><div role="status" tabindex="-1"><b></b><p></p></div><button id="retry">تلاش دوباره</button></div><div id="pick"><button class="row" id="toggle" aria-expanded="true" aria-label="جمع کردن پنل مسیرها">انتخاب مسیر پیاده<small>۳ مسیر</small></button><div id="cards">
 <div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><div id="notice" hidden></div></div></div>
 <div id="done" hidden role="group" aria-label="مسیر انتخابی"></div><div id="actions"><button id="go"></button><button id="cancel" hidden>انصراف</button></div></footer>
 
@@ -704,7 +708,7 @@ function statusView(type){stopPanel();
  phase=type;pick.hidden=go.hidden=true;state.hidden=false;state.className=type;
  $('#state b').textContent=messages[type][0];$('#state p').textContent=messages[type][1];
  retry.hidden=type==='wait';ways.style.display='none';sheet.scrollTop=0;fit();
- if(!retry.hidden)retry.focus({preventScroll:true});else back.focus({preventScroll:true});
+ if(!retry.hidden)state.firstElementChild.focus({preventScroll:true});
 }
 function loadRoutes(){
  cancelAnimationFrame(timer);statusView('wait');
