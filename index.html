@@ -608,6 +608,7 @@ header{border-radius:14px}
 .place circle{filter:drop-shadow(0 1px 2px #17203040)}
 .place text{font-weight:690;stroke-width:4px}
 @media(prefers-color-scheme:dark){#map .track,#map .shared{filter:drop-shadow(0 0 1px #10121e)}}
+#alternative{width:100%;min-height:44px;background:var(--tint);color:var(--purple);border-radius:14px;justify-content:center;font-size:.94rem;font-weight:650;margin-bottom:6px}
 .similar .card{padding-block:14px}.similar .chip{min-height:32px}
 </style><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ms-search" viewBox="0 0 960 960"><path style="fill:currentColor;stroke:none" d="M382 630Q280 630 208.5 558.0Q137 486 137.0 384.0Q137 282 208.5 210.0Q280 138 382 138Q484 138 556.0 210.0Q628 282 628 384Q628 425 616.0 460.5Q604 496 583 525L795 738Q807 751 807.0 767.0Q807 783 794 795Q782 808 765.0 808.0Q748 808 736 795L524 584Q494 605 458.5 617.5Q423 630 382 630ZM382 546Q450 546 497.5 499.0Q545 452 545.0 384.0Q545 316 497.5 269.0Q450 222 382 222Q314 222 267.0 269.0Q220 316 220.0 384.0Q220 452 267.0 499.0Q314 546 382 546Z"/></symbol>
 <symbol id="ms-arrow_forward" viewBox="0 0 960 960"><path style="fill:currentColor;stroke:none" d="M617 522H225Q208 522 196.0 510.0Q184 498 184.0 480.5Q184 463 196.0 450.5Q208 438 225 438H617L450 272Q437 259 437.0 242.0Q437 225 450 212Q463 200 479.5 200.0Q496 200 509 213L747 451Q753 457 756.0 464.5Q759 472 759.0 480.0Q759 488 756.0 495.5Q753 503 747 509L509 747Q496 760 480.0 759.5Q464 759 451 747Q438 734 438.0 717.0Q438 700 451 687Z"/></symbol>
@@ -645,7 +646,7 @@ header{border-radius:14px}
 <dialog id="modes" aria-label="حالت‌های تست"><b>شبیه‌سازی برای مقصد بعدی</b><p>بعد از انتخاب حالت، یک مقصد را لمس کن. با تلاش دوباره، مسیرها نمایش داده می‌شوند.</p>
 <button data-mode="offline">قطع اینترنت</button><button data-mode="error">خطای دریافت مسیر</button><button data-mode="empty">پیدا نشدن مسیر</button><button data-mode="normal">حالت عادی</button><button data-mode="hide">پنهان کردن ابزار تست</button></dialog>
 <footer inert><div id="state" hidden><div role="status" tabindex="-1"><b></b><p></p></div><button id="retry">تلاش دوباره</button></div><div id="pick"><button class="row" id="toggle" aria-expanded="true" aria-label="جمع کردن پنل مسیرها">انتخاب مسیر پیاده<small>۳ مسیر</small></button><div id="cards">
-<div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><div id="notice" hidden></div></div></div>
+<div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><div class="card"><button class="chip"></button><div class="tags"></div></div><button id="alternative" hidden aria-controls="cards">نمایش مسیر مشابه از کنار پارک</button><div id="notice" hidden></div></div></div>
 <div id="done" hidden role="group" aria-label="مسیر انتخابی"></div><div id="actions"><button id="go"></button><button id="cancel" hidden>انصراف</button></div></footer>
 
 <script>
@@ -668,7 +669,7 @@ const demo=location.hash.slice(1)||'home';
 if(demo==='limited')libraryFeatures.splice(0,3,['سریع‌ترین'],[],[]);
 const routes=[
  {times:[8,10,12],features:libraryFeatures,shared:'M300 365L284 316 M100 133L86 63',marks:[[202,234],[131,289],[262,208]],note:demo==='limited'?'وضعیت سطح این مسیرها هنوز بررسی نشده است.':''},
- {times:[7,7],features:[['خیابان اصلی','پل عابر','محدوده تجاری'],['بافت محلی','مسیر هموار','چراغ عابر']],shared:'M300 365L284 316L261 209',marks:[[253,166],[297,199]]},
+ {times:[7,7],features:[['خیابان اصلی','پل عابر'],['بافت محلی','چراغ عابر']],shared:'M300 365L284 316L261 209',marks:[[253,166],[297,199]]},
  {times:[5],features:[['مسیر هموار','کنار پارک']],shared:'M300 365L284 316',marks:[]}
 ];
 // The comparison link uses the same library with just one different block.
@@ -678,11 +679,13 @@ if(demo==='similar'){
 }
 if(demo==='entrance')routes[0].note='ورودی پیادهٔ کتابخانه در ضلع جنوبی، روبه‌روی بلوار بهار است.';
 const blocked=k=>demo==='blocked'&&selected===0&&k===0;
+let grouped=false;
 let single,near,features,times,count,routeCount;
 function configure(i){
  const spec=routes[i];
  app.classList.toggle('similar',demo==='similar'&&i===0);
- times=spec.times;features=spec.features;count=times.length;
+ times=spec.times;features=spec.features;count=grouped?1:times.length;
+ $('#alternative').hidden=!grouped;
  single=count===1;near=count===2;routeCount=blocked(0)?'۲ مسیر باز':fa(count)+' مسیر';
  cards.scrollTop=0;
  $('#notice').hidden=!spec.note;$('#notice').textContent=spec.note||'';
@@ -765,7 +768,7 @@ function fit(){cancelAnimationFrame(coast);coast=0;
  mapX=w/2;mapY=top+h/2;
  if(home){cx=180;cy=202;scale=Math.min((w-22)/321,(h-20)/408,1.95)}
  else{
-  const coords=baseline[selected].filter((_,i)=>!started||i===active).flat();
+  const coords=baseline[selected].filter((_,i)=>i<count&&(!started||i===active)).flat();
   const X=coords.map(p=>p[0]),Y=coords.map(p=>p[1]);
   scale=Math.max(.1,Math.min((w-38)/(Math.max(...X)-Math.min(...X)+25),(h-Math.min(104,Math.max(62,h*.30)))/(Math.max(...Y)-Math.min(...Y)),1.85));
   cx=(Math.max(...X)+Math.min(...X))/2;cy=(Math.max(...Y)+Math.min(...Y)-23/scale)/2;
@@ -784,7 +787,7 @@ all('button svg,header svg').forEach(el=>el.setAttribute('aria-hidden','true'));
 all('.place').forEach((el,i)=>{el.onclick=()=>{if(!block)openPlace(i)};el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();openPlace(i)}}});
 function openPlace(i){
  world.style.transition="";
- live.innerHTML='';distances=dest[i][6];selected=i;started=false;resume=false;active=0;configure(i);app.classList.toggle('single',single);
+ live.innerHTML='';distances=dest[i][6];selected=i;grouped=demo==="similar"&&i===0;started=false;resume=false;active=0;configure(i);app.classList.toggle('single',single);
  toggle.firstChild.textContent=single?'مسیر پیاده':'انتخاب مسیر پیاده';
  toggle.disabled=single;toggle.style.removeProperty('--turn');
  toggle.querySelector('small').textContent=routeCount;pick.hidden=false;done.hidden=true;pick.classList.remove('closed');toggle.setAttribute('aria-expanded',true);toggle.setAttribute('aria-label',single?'مسیر پیاده':'انتخاب مسیر پیاده، جمع کردن پنل مسیرها');
@@ -794,7 +797,7 @@ function openPlace(i){
  pin.innerHTML='<g transform="translate('+x+' '+y+')"><path d="M0 0C-4 -9 -16 -18 -16 -27A16 16 0 1 1 16 -27C16 -18 4 -9 0 0Z" style="fill:#ef565a"/><circle cy="-27" r="6" fill="#bf303d"/></g>';
  let shared=routes[i].shared;
  ways.innerHTML=['track','hit'].map(c=>roads.map(r=>'<path class="'+c+'" d="M'+r+'"/>').join('')).join('')+'<path class="shared" pointer-events="none" d="'+shared+'"/><g id="marks"></g>';
- all('.hit').forEach((e,j)=>{if(blocked(j)){e.style.display=all('.track')[j].style.display='none'}else e.onclick=()=>choose(j)});loadRoutes()
+ all('.hit').forEach((e,j)=>{if(j>=count||blocked(j)){e.style.display=all('.track')[j].style.display='none'}else e.onclick=()=>choose(j)});loadRoutes()
 }
 function choose(j){
  if(started||selected<0||phase!=='ready'||j>=count||blocked(j))return;const changed=active!==j;active=j;let data=dest[selected],points=data[8];
@@ -826,8 +829,8 @@ function reveal(el){
 }
 function renderTimes(){
  if(!$('#marks')||started||phase!=='ready')return;
- const pts=routes[selected].marks,z=Math.max(.88,Math.min(1,scale/1.02));
- const marks=$('#marks'),key=[scale,mapX,cx,svg.clientWidth,active].join('/');
+ const pts=grouped?[]:routes[selected].marks,z=Math.max(.88,Math.min(1,scale/1.02));
+ const marks=$('#marks'),key=[count,scale,mapX,cx,svg.clientWidth,active].join('/');
  if(marks.dataset.layout===key)return;
  marks.dataset.layout=key;
  marks.innerHTML=pts.map(([x,y],k)=>{
@@ -962,7 +965,31 @@ function showSelection(value){stopPanel();
  }else{if(!navigator.onLine){resume=true;statusView('offline');return}go.focus({preventScroll:true})}
  fit();
 }
-go.onclick=()=>{if(phase==='ready' && !go.disabled)showSelection(true)};
+// The similar-routes demo groups a curated pair. Equal travel time alone is insufficient.
+function showAlternatives(){
+ if(!grouped||phase!=='ready')return;
+ grouped=false;
+ configure(selected);
+ app.classList.remove('single');
+ toggle.disabled=false;
+ toggle.querySelector('small').textContent=routeCount;
+ syncTitle();
+ const hit=all('.hit')[1];
+ hit.style.display=all('.track')[1].style.display='';
+ hit.onclick=()=>choose(1);
+ choose(active);
+ fit();
+}
+$('#alternative').onclick=()=>{
+ showAlternatives();
+ list[1].focus({preventScroll:true});
+ list[1].parentElement.scrollIntoView({block:'nearest'});
+};
+go.onclick=()=>{
+ if(phase!=='ready'||go.disabled)return;
+ if(grouped)showAlternatives();
+ showSelection(true);
+};
 function closePlace(){stopPanel();const prev=selected;live.innerHTML='';if(started){started=false;app.classList.remove('confirmed')}cancelAnimationFrame(timer);phase='home';app.classList.remove('single');selected=-1;sheet.inert=true;trip.hidden=true;searchBox.hidden=false;app.classList.remove('routing');ways.innerHTML=pin.innerHTML='';fit();reveal($('#home'));shortcuts.children[prev]?.focus({preventScroll:true})}
 function cancelChange(){
  cancelAnimationFrame(timer);phase='ready';state.hidden=true;ways.style.display='';resume=false;
